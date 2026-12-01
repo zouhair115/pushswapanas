@@ -9,7 +9,6 @@
 /*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 #include "../push_swap.h"
 
 static void	swap_values(t_node *a, t_node *b)

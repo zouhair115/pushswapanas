@@ -9,9 +9,11 @@
 /*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 #include "../push_swap.h"
-/* tata5od string twal flag o tat checkez m3a flag medifini fil programme twalna*/
+
+/* tata5od string twal flag o tat checkez 
+m3a flag medifini fil programme twalna*/
+
 static int	flag_index(const char *s)
 {
 	if (!ft_strcmp(s, SIMPLE_FLAG))
@@ -26,6 +28,7 @@ static int	flag_index(const char *s)
 		return (BENCH_IDX);
 	return (-1);
 }
+
 /*vérifier wach tactiver le flag*/
 static int	parse_flag(const char *s, int flags[BENCH_IDX + 1])
 {
@@ -38,14 +41,17 @@ static int	parse_flag(const char *s, int flags[BENCH_IDX + 1])
 	i = 0;
 	while (idx != BENCH_IDX && i < BENCH_IDX)
 	{
-		if (flags[i] && i != idx)
+		if (flags[i] != 0 && i != idx)
 			return (-1);
 		i++;
 	}
 	flags[idx] = 1;
 	return (0);
 }
-/* chechez overflow ola non valid input and duplicate and create node ajouté bi ft_lstadd_back */
+
+/* chechez overflow ola non valid input and 
+duplicate and create node ajouté bi ft_lstadd_back */
+
 static int	add_number(t_list *a, const char *s)
 {
 	int		num;
@@ -68,31 +74,33 @@ static int	add_number(t_list *a, const char *s)
 	ft_lstadd_back(a, node);
 	return (0);
 }
+
 /*decouper une chaîne de caractères par 'espace' et traiter chaque flague a*/
 static int	add_arg(t_list *a, const char *arg)
 {
-	char	**v;
+	char	**tab;
 	int		i;
 
-	v = ft_split(arg, ' ');
-	if (!v || !v[0])
+	tab = ft_split(arg, ' ');
+	if (!tab || !tab[0])
 	{
-		ft_free_split(v);
+		ft_free_split(tab);
 		return (-1);
 	}
 	i = 0;
-	while (v[i])
+	while (tab[i])
 	{
-		if (add_number(a, v[i]) < 0)
+		if (add_number(a, tab[i]) < 0)
 		{
-			ft_free_split(v);
+			ft_free_split(tab);
 			return (-1);
 		}
 		i++;
 	}
-	ft_free_split(v);
+	ft_free_split(tab);
 	return (0);
 }
+
 /* ta dour 3la arguments kamlin min 1 tal (ac - 1) */
 int	parse_input(int ac, char **av, t_list *a, int flags[BENCH_IDX + 1])
 {

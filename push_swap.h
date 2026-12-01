@@ -16,6 +16,8 @@
 # include <stdlib.h>
 # include <unistd.h>
 # include <limits.h>
+# include <stdio.h>
+# include <math.h>
 
 # define SIMPLE_FLAG "--simple"
 # define MEDIUM_FLAG "--medium"
@@ -52,7 +54,6 @@ typedef struct s_node
 	struct s_node	*next;
 	struct s_node	*prev;
 }	t_node;
-
 
 typedef struct s_list
 {

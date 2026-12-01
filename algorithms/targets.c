@@ -59,6 +59,7 @@ t_node	*find_next_smaller(t_list *b, int num)
 	}
 	return (best);
 }
+
 /*tat9aleb fi asgaar ra9m fi stack*/
 void	find_target(t_list *a, t_list *b)
 {
@@ -76,6 +77,7 @@ void	find_target(t_list *a, t_list *b)
 	}
 }
 
+/*closset bigger number*/
 void	find_target_b_to_a(t_list *b, t_list *a)
 {
 	t_node	*cur;
