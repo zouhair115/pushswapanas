@@ -3,90 +3,81 @@
 /*                                                        :::      ::::::::   */
 /*   ft_atoi.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: login1 <login1@student.42.fr>              +#+  +:+       +#+        */
+/*   By: hael-ans <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/07 12:00:00 by login1            #+#    #+#             */
-/*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
+/*   Created: 2026/11/19 09:50:55 by hael-ans          #+#    #+#             */
+/*   Updated: 2026/12/04 17:32:25 by anarbia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 #include "../push_swap.h"
 
-static int	is_valid_syntax(const char *s)
+int	check(const char *str)
 {
 	int	i;
 
 	i = 0;
-	if (s[i] == '-' || s[i] == '+')
+	if (!str || !str[0])
+		return (-1);
+	if (str[i] == '-' || str[i] == '+')
 		i++;
-	if (!s[i])
-		return (0);
-	while (s[i])
+	if (!str[i])
+		return (-1);
+	while (str[i])
 	{
-		if (s[i] < '0' || s[i] > '9')
-			return (0);
+		if (str[i] < '0' || str[i] > '9')
+			return (-1);
 		i++;
 	}
-	return (1);
+	return (0);
 }
 
-static int	is_in_int_range(const char *s)
+static int	append_digit(long *count, int digit, long limit)
 {
-	long	val;
-	int		sign;
+	if (*count > (limit - digit) / 10)
+		return (-1);
+	*count = *count * 10 + digit;
+	return (0);
+}
+
+static int	parse_number(const char *str, long *number)
+{
+	long	limit;
+	long	count;
 	int		i;
+	int		nega;
 
-	val = 0;
-	sign = 1;
 	i = 0;
-	if (s[i] == '-' || s[i] == '+')
+	nega = (str[0] == '-');
+	limit = 2147483647L;
+	if (nega)
+		limit = 2147483648L;
+	if (str[i] == '-' || str[i] == '+')
+		i++;
+	count = 0;
+	while (str[i])
 	{
-		if (s[i] == '-')
-			sign = -1;
+		if (append_digit(&count, str[i] - '0', limit) == -1)
+			return (-1);
 		i++;
 	}
-	while (s[i])
-	{
-		val = val * 10 + (s[i] - '0');
-		if ((val * sign) > INT_MAX || (val * sign) < INT_MIN)
-			return (0);
-		i++;
-	}
-	return (1);
+	if (nega)
+		count = -count;
+	*number = count;
+	return (0);
 }
 
-int	is_valid_arg(const char *s)
+int	ft_atoi(const char *str, t_list *stack_a)
 {
-	if (!s || !*s)
-		return (0);
-	if (!is_valid_syntax(s))
-		return (0);
-	if (!is_in_int_range(s))
-		return (0);
-	return (1);
-}
+	long	count;
+	t_node	*node;
 
-int	ft_atoi(const char *s)
-{
-	int	res;
-	int	sign;
-	int	i;
-
-	res = 0;
-	sign = 1;
-	i = 0;
-	while ((s[i] >= 9 && s[i] <= 13) || s[i] == ' ')
-		i++;
-	if (s[i] == '-' || s[i] == '+')
-	{
-		if (s[i] == '-')
-			sign = -1;
-		i++;
-	}
-	while (s[i] >= '0' && s[i] <= '9')
-	{
-		res = res * 10 + (s[i] - '0');
-		i++;
-	}
-	return (res * sign);
+	if (check(str) == -1)
+		return (-1);
+	if (parse_number(str, &count) == -1)
+		return (-1);
+	node = ft_lstnew((int)count);
+	if (!node)
+		return (-1);
+	ft_lstadd_back(stack_a, node);
+	return (0);
 }

@@ -6,72 +6,37 @@
 /*   By: anarbia <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 19:09:38 by anarbia           #+#    #+#             */
-/*   Updated: 2026/11/28 19:09:43 by anarbia          ###   ########.fr       */
+/*   Updated: 2026/12/04 17:57:35 by anarbia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 #include "../push_swap.h"
-#include "get_next_line.h"
 
-static void	do_swap(t_list *l)
+static int	read_cmd(char buf[6])
 {
-	int	tmp;
+	int		i;
+	ssize_t	read_byte;
+	char	c;
 
-	if (!l || !l->head || !l->head->next)
-		return ;
-	tmp = l->head->num;
-	l->head->num = l->head->next->num;
-	l->head->next->num = tmp;
-}
-
-int	is_sorted(t_list *a)
-{
-	t_node	*cur;
-
-	cur = a->head;
-	while (cur && cur->next)
+	i = 0;
+	while (1)
 	{
-		if (cur->num > cur->next->num)
-			return (0);
-		cur = cur->next;
+		read_byte = read(0, &c, 1);
+		if (read_byte < 0)
+			return (-1);
+		if (read_byte == 0)
+		{
+			if (i == 0)
+				return (0);
+			return (-1);
+		}
+		if (c == '\0')
+			return (-1);
+		if (i < 5)
+			buf[i++] = c;
+		if (c == '\n')
+			break ;
 	}
-	return (1);
-}
-
-static int	exec_cmd(char *line, t_list *a, t_list *b)
-{
-	if (!ft_strcmp(line, "sa\n"))
-		do_swap(a);
-	else if (!ft_strcmp(line, "sb\n"))
-		do_swap(b);
-	else if (!ft_strcmp(line, "ss\n"))
-	{
-		do_swap(a);
-		do_swap(b);
-	}
-	else if (!ft_strcmp(line, "pa\n"))
-		stack_push(a, stack_pop(b));
-	else if (!ft_strcmp(line, "pb\n"))
-		stack_push(b, stack_pop(a));
-	else if (!ft_strcmp(line, "ra\n"))
-		stack_rotate(a);
-	else if (!ft_strcmp(line, "rb\n"))
-		stack_rotate(b);
-	else if (!ft_strcmp(line, "rr\n"))
-	{
-		stack_rotate(a);
-		stack_rotate(b);
-	}
-	else if (!ft_strcmp(line, "rra\n"))
-		stack_rrotate(a);
-	else if (!ft_strcmp(line, "rrb\n"))
-		stack_rrotate(b);
-	else if (!ft_strcmp(line, "rrr\n"))
-	{
-		stack_rrotate(a);
-		stack_rrotate(b);
-	}
-	else
-		return (0);
+	buf[i] = '\0';
 	return (1);
 }
 
@@ -91,20 +56,18 @@ static int	has_flags(int flags[BENCH_IDX + 1])
 
 static int	run_checker(t_list *a, t_list *b)
 {
-	char	*line;
+	char	buf[6];
+	int		line;
 
-	line = get_next_line(0);
-	while (line)
+	line = read_cmd(buf);
+	while (line == 1)
 	{
-		if (!exec_cmd(line, a, b))
-		{
-			free(line);
-			get_next_line(-1);
+		if (!exec_cmd(buf, a, b))
 			return (0);
-		}
-		free(line);
-		line = get_next_line(0);
+		line = read_cmd(buf);
 	}
+	if (line == -1)
+		return (0);
 	if (is_sorted(a) && b->size == 0)
 		ft_putstr_fd(1, "OK\n");
 	else
@@ -123,7 +86,8 @@ int	main(int ac, char **av)
 	ft_bzero(&a, sizeof(t_list));
 	ft_bzero(&b, sizeof(t_list));
 	ft_bzero(flags, sizeof(flags));
-	if (parse_input(ac, av, &a, flags) || has_flags(flags) || a.size == 0)
+	if (parse_input(ac, av, &a, flags) || check_duplicate(&a)
+		|| has_flags(flags) || a.size == 0)
 		return (ft_lstclear(&a), ft_putstr_fd(2, "Error\n"), 1);
 	if (!run_checker(&a, &b))
 	{

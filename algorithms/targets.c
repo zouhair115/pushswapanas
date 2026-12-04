@@ -6,7 +6,7 @@
 /*   By: login1 <login1@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 12:00:00 by login1            #+#    #+#             */
-/*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
+/*   Updated: 2026/12/03 13:22:12 by hael-ans         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,13 +28,13 @@ t_node	*find_cheapest(t_list *list)
 	return (best);
 }
 
-t_node	*find_next_bigger(t_list *a, int num)
+t_node	*find_next_bigger(t_list *stack_a, int num)
 {
 	t_node	*cur;
 	t_node	*best;
 
 	best = NULL;
-	cur = a->head;
+	cur = stack_a->head;
 	while (cur)
 	{
 		if (cur->num > num && (!best || cur->num < best->num))
@@ -44,13 +44,13 @@ t_node	*find_next_bigger(t_list *a, int num)
 	return (best);
 }
 
-t_node	*find_next_smaller(t_list *b, int num)
+t_node	*find_next_smaller(t_list *stack_b, int num)
 {
 	t_node	*cur;
 	t_node	*best;
 
 	best = NULL;
-	cur = b->head;
+	cur = stack_b->head;
 	while (cur)
 	{
 		if (cur->num < num && (!best || cur->num > best->num))
@@ -61,34 +61,34 @@ t_node	*find_next_smaller(t_list *b, int num)
 }
 
 /*tat9aleb fi asgaar ra9m fi stack*/
-void	find_target(t_list *a, t_list *b)
+void	find_target(t_list *stack_a, t_list *stack_b)
 {
 	t_node	*cur;
 	t_node	*target;
 
-	cur = a->head;
+	cur = stack_a->head;
 	while (cur)
 	{
-		target = find_next_smaller(b, cur->num);
+		target = find_next_smaller(stack_b, cur->num);
 		if (!target)
-			target = find_max_node(b);
+			target = find_max_node(stack_b);
 		cur->target_index = target->index;
 		cur = cur->next;
 	}
 }
 
 /*closset bigger number*/
-void	find_target_b_to_a(t_list *b, t_list *a)
+void	find_target_b_to_a(t_list *stack_b, t_list *stack_a)
 {
 	t_node	*cur;
 	t_node	*target;
 
-	cur = b->head;
+	cur = stack_b->head;
 	while (cur)
 	{
-		target = find_next_bigger(a, cur->num);
+		target = find_next_bigger(stack_a, cur->num);
 		if (!target)
-			target = find_min_node(a);
+			target = find_min_node(stack_a);
 		cur->target_index = target->index;
 		cur = cur->next;
 	}

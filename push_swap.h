@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   push_swap.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: login1 <login1@student.42.fr>              +#+  +:+       +#+        */
+/*   By: hael-ans <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/07 12:00:00 by login1            #+#    #+#             */
-/*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
+/*   Created: 2026/12/04 09:32:42 by hael-ans          #+#    #+#             */
+/*   Updated: 2026/12/04 18:31:31 by anarbia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 # include <limits.h>
 # include <stdio.h>
 # include <math.h>
+# include "ft_printf/ft_printf.h"
 
 # define SIMPLE_FLAG "--simple"
 # define MEDIUM_FLAG "--medium"
@@ -63,17 +64,18 @@ typedef struct s_list
 }	t_list;
 
 /* Algorithms */
-void	simple(t_list *a, t_list *b, size_t ops[RRR + 1]);
-void	medium(t_list *a, t_list *b, size_t ops[RRR + 1]);
-void	complex(t_list *a, t_list *b, size_t ops[RRR + 1]);
+void	simple(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
+void	medium(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
+void	complex(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
 int		pick_strategy(int flags[BENCH_IDX + 1], float disorder);
-void	print_algorithm(t_list *a, t_list *b, int flags[BENCH_IDX + 1]);
+void	print_algorithm(t_list *stack_a, t_list *stack_b,
+			int flags[BENCH_IDX + 1]);
 
 /* Algorithm helpers */
-int		get_stack_size(t_list *a);
-int		is_sorted(t_list *a);
-t_node	*find_min_node(t_list *a);
-t_node	*find_max_node(t_list *a);
+int		get_stack_size(t_list *stack_a);
+int		is_sorted(t_list *stack_a);
+t_node	*find_min_node(t_list *stack_a);
+t_node	*find_max_node(t_list *stack_a);
 int		rotation_cost(int pos, int size);
 void	rotate_num(int count, t_list *stack, char which,
 			size_t ops[RRR + 1]);
@@ -85,8 +87,8 @@ void	stack_rotate(t_list *l);
 void	stack_rrotate(t_list *l);
 
 /* Operations */
-void	swap_sa(t_node *a, t_node *b, size_t ops[RRR + 1]);
-void	swap_sb(t_node *a, t_node *b, size_t ops[RRR + 1]);
+void	swap_sa(t_node *stack_a, t_node *stack_b, size_t ops[RRR + 1]);
+void	swap_sb(t_node *stack_a, t_node *stack_b, size_t ops[RRR + 1]);
 void	swap_ss(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
 
 void	push_pa(t_list *stack_b, t_list *stack_a, size_t ops[RRR + 1]);
@@ -102,7 +104,7 @@ void	rotate_rrr(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
 
 /* Utils */
 int		is_valid_arg(const char *s);
-int		ft_atoi(const char *s);
+int		ft_atoi(const char *s, t_list *stack_a);
 int		ft_strcmp(const char *s1, const char *s2);
 size_t	ft_strlcpy(char *dst, const char *src, size_t size);
 size_t	ft_strlen(const char *str);
@@ -118,33 +120,35 @@ t_node	*ft_lstnew(int num);
 int		ft_abs(int n);
 int		ft_max(int a, int b);
 int		ft_min(int a, int b);
+int		check_duplicate(t_list *lst);
 
 /* Parsing */
-int		parse_input(int ac, char **av, t_list *a,
+int		parse_input(int argc, char **argv, t_list *stack_a,
 			int flags[BENCH_IDX + 1]);
+int		exec_cmd(char *line, t_list *a, t_list *b);
 
 /* Turk sort (complex) */
-void	assign_index(t_list *a, t_list *b);
-void	calculate_cost(t_list *a, t_list *b);
-void	calculate_cost_b(t_list *a, t_list *b);
+void	assign_index(t_list *stack_a, t_list *stack_b);
+void	calculate_cost(t_list *stack_a, t_list *stack_b);
+void	calculate_cost_b(t_list *stack_a, t_list *stack_b);
 t_node	*find_cheapest(t_list *list);
 
-void	find_target(t_list *a, t_list *b);
-void	find_target_b_to_a(t_list *b, t_list *a);
-t_node	*find_next_bigger(t_list *a, int num);
-t_node	*find_next_smaller(t_list *b, int num);
+void	find_target(t_list *stack_a, t_list *stack_b);
+void	find_target_b_to_a(t_list *stack_b, t_list *stack_a);
+t_node	*find_next_bigger(t_list *stack_a, int num);
+t_node	*find_next_smaller(t_list *stack_b, int num);
 
-void	execute_rotations(t_list *a, t_list *b, t_node *cheapest,
+void	execute_rotations(t_list *stack_a, t_list *stack_b, t_node *cheapest,
 			size_t ops[RRR + 1]);
-void	execute_moves(t_list *a, t_list *b, t_node *cheapest,
+void	execute_moves(t_list *stack_a, t_list *stack_b, t_node *cheapest,
 			size_t ops[RRR + 1]);
-void	execute_moves_b(t_list *a, t_list *b, t_node *cheapest,
+void	execute_moves_b(t_list *stack_a, t_list *stack_b, t_node *cheapest,
 			size_t ops[RRR + 1]);
 
-void	sort_three(t_list *a, size_t ops[RRR + 1]);
-void	sort_a_to_b(t_list *a, t_list *b, size_t ops[RRR + 1]);
-void	sort_b_to_a(t_list *a, t_list *b, size_t ops[RRR + 1]);
-void	final_rotate(t_list *a, size_t ops[RRR + 1]);
+void	sort_three(t_list *stack_a, size_t ops[RRR + 1]);
+void	sort_a_to_b(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
+void	sort_b_to_a(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1]);
+void	final_rotate(t_list *stack_a, size_t ops[RRR + 1]);
 
 /* Benchmark */
 void	print_bench(int flags[BENCH_IDX + 1], float disorder,

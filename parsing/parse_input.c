@@ -6,7 +6,7 @@
 /*   By: login1 <login1@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 12:00:00 by login1            #+#    #+#             */
-/*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
+/*   Updated: 2026/12/04 17:28:58 by anarbia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 #include "../push_swap.h"
@@ -14,28 +14,28 @@
 /* tata5od string twal flag o tat checkez 
 m3a flag medifini fil programme twalna*/
 
-static int	flag_index(const char *s)
+static int	flag_index(const char *str)
 {
-	if (!ft_strcmp(s, SIMPLE_FLAG))
+	if (!ft_strcmp(str, SIMPLE_FLAG))
 		return (SIMPLE_IDX);
-	if (!ft_strcmp(s, MEDIUM_FLAG))
+	if (!ft_strcmp(str, MEDIUM_FLAG))
 		return (MEDIUM_IDX);
-	if (!ft_strcmp(s, COMPLEX_FLAG))
+	if (!ft_strcmp(str, COMPLEX_FLAG))
 		return (COMPLEX_IDX);
-	if (!ft_strcmp(s, ADAPTIVE_FLAG))
+	if (!ft_strcmp(str, ADAPTIVE_FLAG))
 		return (ADAPTIVE_IDX);
-	if (!ft_strcmp(s, BENCH_FLAG))
+	if (!ft_strcmp(str, BENCH_FLAG))
 		return (BENCH_IDX);
 	return (-1);
 }
 
 /*vérifier wach tactiver le flag*/
-static int	parse_flag(const char *s, int flags[BENCH_IDX + 1])
+static int	parse_flag(const char *str, int flags[BENCH_IDX + 1])
 {
 	int	idx;
 	int	i;
 
-	idx = flag_index(s);
+	idx = flag_index(str);
 	if (idx < 0)
 		return (-1);
 	i = 0;
@@ -49,34 +49,8 @@ static int	parse_flag(const char *s, int flags[BENCH_IDX + 1])
 	return (0);
 }
 
-/* chechez overflow ola non valid input and 
-duplicate and create node ajouté bi ft_lstadd_back */
-
-static int	add_number(t_list *a, const char *s)
-{
-	int		num;
-	t_node	*cur;
-	t_node	*node;
-
-	if (!is_valid_arg(s))
-		return (-1);
-	num = ft_atoi(s);
-	cur = a->head;
-	while (cur)
-	{
-		if (cur->num == num)
-			return (-1);
-		cur = cur->next;
-	}
-	node = ft_lstnew(num);
-	if (!node)
-		return (-1);
-	ft_lstadd_back(a, node);
-	return (0);
-}
-
 /*decouper une chaîne de caractères par 'espace' et traiter chaque flague a*/
-static int	add_arg(t_list *a, const char *arg)
+static int	add_arg(t_list *stack_a, const char *arg)
 {
 	char	**tab;
 	int		i;
@@ -90,8 +64,9 @@ static int	add_arg(t_list *a, const char *arg)
 	i = 0;
 	while (tab[i])
 	{
-		if (add_number(a, tab[i]) < 0)
+		if (ft_atoi(tab[i], stack_a) == -1)
 		{
+			ft_lstclear(stack_a);
 			ft_free_split(tab);
 			return (-1);
 		}
@@ -102,19 +77,20 @@ static int	add_arg(t_list *a, const char *arg)
 }
 
 /* ta dour 3la arguments kamlin min 1 tal (ac - 1) */
-int	parse_input(int ac, char **av, t_list *a, int flags[BENCH_IDX + 1])
+int	parse_input(int argc, char **argv, t_list *stack_a,
+		int flags[BENCH_IDX + 1])
 {
 	int	i;
 
 	i = 1;
-	while (i < ac)
+	while (i < argc)
 	{
-		if (av[i][0] == '-' && av[i][1] == '-')
+		if (argv[i][0] == '-' && argv[i][1] == '-')
 		{
-			if (parse_flag(av[i], flags) < 0)
+			if (parse_flag(argv[i], flags) < 0)
 				return (-1);
 		}
-		else if (add_arg(a, av[i]) < 0)
+		else if (add_arg(stack_a, argv[i]) < 0)
 			return (-1);
 		i++;
 	}

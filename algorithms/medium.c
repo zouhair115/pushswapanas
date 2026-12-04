@@ -6,23 +6,23 @@
 /*   By: login1 <login1@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 12:00:00 by login1            #+#    #+#             */
-/*   Updated: 2026/11/07 12:00:00 by login1           ###   ########.fr       */
+/*   Updated: 2026/12/04 17:34:10 by anarbia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../push_swap.h"
 
-static void	assign_rank(t_list *a)
+static void	assign_rank(t_list *stack_a)
 {
 	t_node	*cur;
 	t_node	*other;
 	int		rank;
 
-	cur = a->head;
+	cur = stack_a->head;
 	while (cur)
 	{
 		rank = 0;
-		other = a->head;
+		other = stack_a->head;
 		while (other)
 		{
 			if (other->num < cur->num)
@@ -44,47 +44,48 @@ static int	sqrt_int(int n)
 	return (r);
 }
 
-static void	push_window(t_list *a, t_list *b, int window, size_t ops[RRR + 1])
+static void	push_window(t_list *stack_a, t_list *stack_b,
+		int window, size_t ops[RRR + 1])
 {
 	int	i;
 
 	i = 0;
-	while (a->size > 0)
+	while (stack_a->size > 0)
 	{
-		if (a->head->target_index <= i)
+		if (stack_a->head->target_index <= i)
 		{
-			push_pb(b, a, ops);
-			rotate_rb(b, ops);
+			push_pb(stack_b, stack_a, ops);
+			rotate_rb(stack_b, ops);
 			i++;
 		}
-		else if (a->head->target_index <= i + window)
+		else if (stack_a->head->target_index <= i + window)
 		{
-			push_pb(b, a, ops);
+			push_pb(stack_b, stack_a, ops);
 			i++;
 		}
 		else
-			rotate_ra(a, ops);
+			rotate_ra(stack_a, ops);
 	}
 }
 
-void	medium(t_list *a, t_list *b, size_t ops[RRR + 1])
+void	medium(t_list *stack_a, t_list *stack_b, size_t ops[RRR + 1])
 {
 	t_node	*max;
 
-	if (is_sorted(a))
+	if (is_sorted(stack_a))
 		return ;
-	if (a->size <= 3)
+	if (stack_a->size <= 3)
 	{
-		sort_three(a, ops);
+		sort_three(stack_a, ops);
 		return ;
 	}
-	assign_rank(a);
-	push_window(a, b, sqrt_int(a->size) * 3 / 2, ops);
-	while (b->size > 0)
+	assign_rank(stack_a);
+	push_window(stack_a, stack_b, sqrt_int(stack_a->size) * 3 / 2, ops);
+	while (stack_b->size > 0)
 	{
-		assign_index(a, b);
-		max = find_max_node(b);
-		rotate_num(rotation_cost(max->index, b->size), b, 'b', ops);
-		push_pa(b, a, ops);
+		assign_index(stack_a, stack_b);
+		max = find_max_node(stack_b);
+		rotate_num(rotation_cost(max->index, stack_b->size), stack_b, 'b', ops);
+		push_pa(stack_b, stack_a, ops);
 	}
 }
